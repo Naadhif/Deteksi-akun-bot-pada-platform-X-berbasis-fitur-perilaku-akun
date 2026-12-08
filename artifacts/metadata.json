@@ -1,0 +1,40 @@
+{
+  "model_name": "Feedforward ANN - Backpropagation",
+  "architecture": {
+    "input": 4,
+    "hidden_layer_1": 32,
+    "hidden_layer_2": 16,
+    "output": 1,
+    "hidden_activation": "ReLU",
+    "output_activation": "Sigmoid",
+    "loss": "Binary Cross-Entropy",
+    "optimizer": "Adam (gradient-based backpropagation)"
+  },
+  "feature_names": [
+    "Rrt",
+    "Dm",
+    "As",
+    "Verified"
+  ],
+  "decision_threshold": 0.497788667678833,
+  "random_state": 42,
+  "split": {
+    "train": 35000,
+    "validation": 7500,
+    "test": 7500
+  },
+  "class_mapping": {
+    "0": "Manusia / Non-bot",
+    "1": "Bot"
+  },
+  "best_epoch": 2,
+  "training_seconds": 14.39,
+  "training_config": {
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "max_epochs": 120,
+    "early_stopping_patience": 15,
+    "threshold_selection": "Youden J on validation set",
+    "random_state": 42
+  }
+}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Hasil Uji Dataset — BotScope{% endblock %}
+{% block content %}
+<section class="section-block batch-page">
+  <a class="back-link" href="{{ url_for('index') }}">← Kembali ke dashboard</a>
+  <div class="eyebrow">HASIL PREDIKSI BATCH</div><h1>Dataset selesai diproses</h1><p class="batch-subtitle">Setiap baris diberi probabilitas bot, label prediksi, dan kode kelas menggunakan model Backpropagation.</p>
+  <div class="stats-grid batch-stats"><article class="stat-card"><span class="stat-label">TOTAL AKUN</span><strong>{{ '{:,}'.format(summary.total).replace(',', '.') }}</strong></article><article class="stat-card accent-stat"><span class="stat-label">DIPREDIKSI BOT</span><strong>{{ '{:,}'.format(summary.bot).replace(',', '.') }}</strong></article><article class="stat-card"><span class="stat-label">DIPREDIKSI MANUSIA</span><strong>{{ '{:,}'.format(summary.human).replace(',', '.') }}</strong></article></div>
+  {% if summary.evaluation %}
+  <div class="comparison-card eval-card"><div class="table-title"><div><h3>Metrik pada file yang diunggah</h3><p>Ditampilkan karena file memiliki kolom Bot Label.</p></div><span class="table-tag">THRESHOLD {{ '%.3f'|format(threshold) }}</span></div><div class="metric-grid compact-metrics">{% for label,key in [('Accuracy','accuracy'),('Precision','precision'),('Recall','recall'),('F1-score','f1_score'),('PR-AUC','pr_auc'),('ROC-AUC','roc_auc')] %}<div class="metric-card"><span>{{ label }}</span><strong>{{ '%.4f'|format(summary.evaluation[key]) }}</strong></div>{% endfor %}</div></div>
+  {% endif %}
+  <div class="comparison-card"><div class="table-title"><div><h3>Pratinjau hasil</h3><p>Menampilkan maksimal 12 baris pertama.</p></div></div><div class="table-wrap"><table class="preview-table"><thead><tr>{% for col in columns[-5:] %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>{% for row in preview %}<tr>{% for col in columns[-5:] %}<td>{{ row[col] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  <div class="download-row"><a class="button primary" href="{{ url_for('download', filename=summary.filename) }}">Unduh hasil CSV <span>↓</span></a><span>Termasuk seluruh baris dataset dan kolom hasil prediksi.</span></div></div>
+</section>
+{% endblock %}

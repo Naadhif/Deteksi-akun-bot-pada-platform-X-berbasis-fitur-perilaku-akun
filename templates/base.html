@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BotScope — Deteksi Akun Bot{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">B</span><span>Bot<span class="brand-accent">Scope</span></span></a>
+    <nav><a href="{{ url_for('index') }}#overview">Ringkasan</a><a href="{{ url_for('index') }}#single-prediction">Prediksi</a><a href="{{ url_for('index') }}#batch-prediction">Uji Dataset</a></nav>
+    <span class="status"><i></i> Model aktif</span>
+  </header>
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer"><span>BotScope · Model JST Feedforward — Backpropagation</span><span>Eksperimen akademik berbasis fitur perilaku akun</span></footer>
+</body>
+</html>

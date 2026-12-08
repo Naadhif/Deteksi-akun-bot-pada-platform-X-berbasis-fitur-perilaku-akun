@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}BotScope — Dashboard Deteksi Bot{% endblock %}
+{% block content %}
+<section class="hero" id="overview">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> SISTEM KLASIFIKASI AKUN PLATFORM X</div>
+    <h1>Mengenali pola.<br><span>Membedakan bot.</span></h1>
+    <p>Model jaringan saraf tiruan feedforward yang dilatih dengan algoritma Backpropagation untuk mengklasifikasikan akun berdasarkan fitur perilaku.</p>
+    <div class="hero-actions"><a class="button primary" href="#single-prediction">Mulai prediksi <span>↗</span></a><a class="text-link" href="#model-performance">Lihat evaluasi model <span>↓</span></a></div>
+  </div>
+  <div class="hero-visual">
+    <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
+    <div class="network-card">
+      <div class="network-top"><span>NEURAL NETWORK</span><span class="live-dot">LIVE</span></div>
+      <div class="network-diagram">
+        <div class="nodes input-nodes"><i></i><i></i><i></i><i></i></div>
+        <div class="connections"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="nodes hidden-nodes"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="connections second"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="nodes output-node"><i></i></div>
+      </div>
+      <div class="network-labels"><span>4 INPUT</span><span>32 → 16</span><span>1 OUTPUT</span></div>
+      <div class="network-bottom"><span>BACKPROPAGATION</span><span>ReLU · Sigmoid · BCE</span></div>
+    </div>
+    <div class="floating-chip chip-a"><span class="chip-icon">01</span><span><b>4 fitur</b><small>perilaku akun</small></span></div>
+    <div class="floating-chip chip-b"><span class="chip-icon green">✓</span><span><b>70 / 15 / 15</b><small>stratified split</small></span></div>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card"><span class="stat-label">TOTAL DATASET</span><strong>{{ '{:,}'.format(metrics.dataset.rows).replace(',', '.') }}</strong><small>Akun dalam dataset</small></article>
+  <article class="stat-card"><span class="stat-label">AKUN BOT</span><strong>{{ '{:,}'.format(metrics.dataset.bot).replace(',', '.') }}</strong><small>Label kelas 1</small></article>
+  <article class="stat-card"><span class="stat-label">AKUN MANUSIA</span><strong>{{ '{:,}'.format(metrics.dataset.human).replace(',', '.') }}</strong><small>Label kelas 0</small></article>
+  <article class="stat-card accent-stat"><span class="stat-label">DATA UJI</span><strong>{{ '{:,}'.format(metrics.split.test).replace(',', '.') }}</strong><small>Tidak digunakan saat pelatihan</small></article>
+</section>
+
+<section class="section-block" id="model-performance">
+  <div class="section-heading"><div><div class="eyebrow">HASIL EKSPERIMEN</div><h2>Performa model</h2><p>Evaluasi pada subset pengujian. Ambang keputusan dipilih dari data validasi.</p></div><div class="threshold-pill">Threshold <b>{{ '%.3f'|format(model_metrics.threshold) }}</b></div></div>
+  <div class="metric-grid">
+    {% for label, key in [('Accuracy','accuracy'),('Precision','precision'),('Recall','recall'),('F1-score','f1_score'),('PR-AUC','pr_auc'),('ROC-AUC','roc_auc')] %}
+    <div class="metric-card"><span>{{ label }}</span><strong>{{ '%.4f'|format(model_metrics[key]) }}</strong><div class="metric-track"><i style="width: {{ (model_metrics[key] * 100)|round(1) }}%"></i></div></div>
+    {% endfor %}
+  </div>
+  <div class="comparison-card">
+    <div class="table-title"><div><h3>Perbandingan model</h3><p>Semua model menggunakan fitur dan pembagian data yang sama.</p></div><span class="table-tag">TEST SET</span></div>
+    <div class="table-wrap"><table><thead><tr><th>METODE</th><th>ACCURACY</th><th>PRECISION</th><th>RECALL</th><th>F1-SCORE</th><th>PR-AUC</th><th>ROC-AUC</th></tr></thead><tbody>
+      {% for key, name in [('backpropagation','Backpropagation ANN'),('logistic_regression','Logistic Regression'),('random_forest','Random Forest')] %}
+      {% set m = metrics[key] %}<tr class="{% if key == 'backpropagation' %}highlight-row{% endif %}"><td>{{ name }}{% if key == 'backpropagation' %}<span class="mini-tag">MODEL UTAMA</span>{% endif %}</td><td>{{ '%.4f'|format(m.accuracy) }}</td><td>{{ '%.4f'|format(m.precision) }}</td><td>{{ '%.4f'|format(m.recall) }}</td><td>{{ '%.4f'|format(m.f1_score) }}</td><td>{{ '%.4f'|format(m.pr_auc) }}</td><td>{{ '%.4f'|format(m.roc_auc) }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="matrix-card">
+    <div class="table-title"><div><h3>Confusion matrix · Backpropagation</h3><p>Urutan baris: kelas aktual bot lalu manusia. Urutan kolom: prediksi bot lalu manusia.</p></div></div>
+    <div class="matrix-grid"><div class="matrix-empty"></div><div class="matrix-axis">Prediksi bot</div><div class="matrix-axis">Prediksi manusia</div>
+      <div class="matrix-axis row-axis">Aktual bot</div><div class="matrix-cell true">{{ model_metrics.confusion_matrix[0][0] }}</div><div class="matrix-cell false">{{ model_metrics.confusion_matrix[0][1] }}</div>
+      <div class="matrix-axis row-axis">Aktual manusia</div><div class="matrix-cell false">{{ model_metrics.confusion_matrix[1][0] }}</div><div class="matrix-cell true">{{ model_metrics.confusion_matrix[1][1] }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block feature-section">
+  <div class="section-heading"><div><div class="eyebrow">REPRESENTASI INPUT</div><h2>Empat fitur perilaku</h2><p>Perhitungan fitur mengikuti definisi pada artikel penelitian.</p></div></div>
+  <div class="feature-grid">
+    <article class="feature-card"><span class="feature-index">01</span><h3>Rasio retweet</h3><code>Rrt = Retweet / (Follower + 1)</code><p>Jumlah retweet relatif terhadap jumlah pengikut.</p></article>
+    <article class="feature-card"><span class="feature-index">02</span><h3>Densitas mention</h3><code>Dm = Mention / (Follower + 1)</code><p>Jumlah mention relatif terhadap jumlah pengikut.</p></article>
+    <article class="feature-card"><span class="feature-index">03</span><h3>Skor aktivitas</h3><code>As = (Rrt + Dm + Verified) / 3</code><p>Ringkasan tiga komponen dengan bobot sama.</p></article>
+    <article class="feature-card"><span class="feature-index">04</span><h3>Status verifikasi</h3><code>Verified = 1 / 0</code><p>Status verifikasi akun sebagai fitur biner.</p></article>
+  </div>
+</section>
+
+<section class="tools-grid">
+  <div class="section-block form-card" id="single-prediction">
+    <div class="eyebrow">PREDIKSI SATU AKUN</div><h2>Periksa sebuah akun</h2><p>Masukkan ringkasan aktivitas akun. Model akan menghitung empat fitur dan mengeluarkan probabilitas bot.</p>
+    <form action="{{ url_for('predict') }}" method="post" class="input-form">
+      <label>Retweet Count<input type="number" min="0" step="1" name="retweet_count" placeholder="Contoh: 85" required></label>
+      <label>Mention Count<input type="number" min="0" step="1" name="mention_count" placeholder="Contoh: 3" required></label>
+      <label>Follower Count<input type="number" min="0" step="1" name="follower_count" placeholder="Contoh: 1200" required></label>
+      <label>Status Verified<select name="verified"><option value="0">Tidak terverifikasi</option><option value="1">Terverifikasi</option></select></label>
+      <button class="button primary full" type="submit">Klasifikasikan akun <span>↗</span></button>
+    </form>
+  </div>
+  <div class="section-block form-card upload-card" id="batch-prediction">
+    <div class="eyebrow">PREDIKSI BANYAK AKUN</div><h2>Uji file dataset CSV</h2><p>Unggah file CSV yang memiliki kolom <b>Retweet Count</b>, <b>Mention Count</b>, <b>Follower Count</b>, dan <b>Verified</b>.</p>
+    <form action="{{ url_for('batch_predict') }}" method="post" enctype="multipart/form-data" class="upload-form">
+      <label class="dropzone"><span class="upload-symbol">↑</span><b>Pilih file CSV</b><small id="file-label">Maksimum ukuran 32 MB</small><input type="file" name="dataset" accept=".csv,text/csv" required onchange="document.getElementById('file-label').textContent = this.files[0] ? this.files[0].name : 'Maksimum ukuran 32 MB'"></label>
+      <button class="button secondary full" type="submit">Proses seluruh akun <span>↗</span></button>
+    </form>
+    <div class="note"><span>i</span><p>Jika CSV juga memiliki kolom <b>Bot Label</b>, website akan menampilkan metrik evaluasi untuk file tersebut.</p></div>
+  </div>
+</section>
+
+<section class="note-wide"><div class="note-icon">!</div><p><b>Batasan interpretasi.</b> Hasil adalah prediksi model berdasarkan empat fitur tabular dalam dataset penelitian, bukan bukti pasti bahwa suatu akun dikendalikan bot atau manusia. Evaluasi yang ditampilkan adalah hasil eksperimen pada dataset ini.</p></section>
+{% endblock %}

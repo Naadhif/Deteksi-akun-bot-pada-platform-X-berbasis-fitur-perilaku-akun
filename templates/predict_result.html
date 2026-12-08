@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Hasil Prediksi — BotScope{% endblock %}
+{% block content %}
+<section class="result-wrap">
+  <a class="back-link" href="{{ url_for('index') }}">← Kembali ke dashboard</a>
+  <div class="result-card">
+    <div class="eyebrow">HASIL KLASIFIKASI AKUN</div>
+    <div class="result-symbol {{ 'bot' if result.is_bot else 'human' }}">{{ 'B' if result.is_bot else 'H' }}</div>
+    <div class="result-label">Prediksi model</div>
+    <h1 class="{{ 'text-danger' if result.is_bot else 'text-success' }}">{{ result.label }}</h1>
+    <p class="result-description">Probabilitas akun termasuk kelas bot adalah <b>{{ '%.2f'|format(result.probability * 100) }}%</b>. Sistem menggunakan ambang keputusan {{ '%.3f'|format(result.threshold) }} yang ditetapkan melalui data validasi.</p>
+    <div class="probability-line"><div><span>Probabilitas bot</span><b>{{ '%.4f'|format(result.probability) }}</b></div><div class="probability-track"><i style="width: {{ (result.probability * 100)|round(2) }}%"></i></div></div>
+    <div class="result-divider"></div>
+    <h3>Fitur hasil perhitungan</h3>
+    <div class="result-features"><div><small>Rrt · Rasio retweet</small><b>{{ '%.6f'|format(result.features.Rrt) }}</b></div><div><small>Dm · Densitas mention</small><b>{{ '%.6f'|format(result.features.Dm) }}</b></div><div><small>As · Skor aktivitas</small><b>{{ '%.6f'|format(result.features.As) }}</b></div></div>
+    <a class="button primary full" href="{{ url_for('index') }}#single-prediction">Prediksi akun lain</a>
+  </div>
+  <p class="result-footnote">Hasil klasifikasi merupakan estimasi model berdasarkan data masukan, bukan verifikasi identitas atau status akun secara independen.</p>
+</section>
+{% endblock %}

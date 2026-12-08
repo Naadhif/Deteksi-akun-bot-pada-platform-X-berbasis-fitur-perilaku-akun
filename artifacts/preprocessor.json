@@ -1,0 +1,26 @@
+{
+  "medians": {
+    "Retweet Count": 50.0,
+    "Mention Count": 3.0,
+    "Follower Count": 4990.5,
+    "Verified": 0.0
+  },
+  "feature_names": [
+    "Rrt",
+    "Dm",
+    "As",
+    "Verified"
+  ],
+  "min": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "max": [
+    97.0,
+    5.0,
+    34.0,
+    1.0
+  ]
+}
